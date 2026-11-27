@@ -110,3 +110,32 @@ SELECT users.full_name
 FROM users
 LEFT JOIN views ON users.user_id = views.user_id
 WHERE views.view_id IS NULL;
+
+
+
+-- =============================================
+-- SECTION D: Depper analysis - Subqueries, CASE, data quality
+-- =============================================
+
+-- Q15: Users who pay more than the average monthly price
+SELECT full_name, monthly_price
+FROM users
+WHERE monthly_price > (SELECT AVG(monthly_price) FROM users);
+
+-- Q16: The churn RATE (% cancelled) for each plan, using CASE
+SELECT plan,
+ROUND(100.0 * sUM(CASE WHEN is_active = 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM users
+GROUP BY plan;
+
+--Q17: Users per country
+SELECT LOWER(country) AS country, COUNT(*) AS total_users
+FROM users
+GROUP BY LOWER(country)
+ORDER BY total_users DESC;
+
+-- Q18: Label each show 'Highly rated' (8+), 'Average' (<8) or 'Not rated yet' (NULL) using CASE
+SELECT title, rating, CASE WHEN rating >= 8 THEN 'Highly rated' WHEN rating < 8 THEN 'Average' 
+ELSE 'Not rated yet'
+END AS rating_category
+FROM shows;
