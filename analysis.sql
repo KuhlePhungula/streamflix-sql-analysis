@@ -62,3 +62,51 @@ ROUND(AVG(minutes_watched), 1) AS average_minutes
 FROM views
 GROUP BY device
 ORDER BY average_minutes DESC;
+
+
+
+-- =============================================
+-- SECTION C: JOINs - Combining tables
+-- =============================================
+
+-- Q9: Each view shown with the user's name and the show's title
+SELECT users.full_name, shows.title
+FROM views
+JOIN users ON views.user_id = users.user_id
+JOIN shows ON views.show_id = shows.show_id;
+
+-- Q10: Total minutes watched per genre
+SELECT shows.genre, SUM(views.minutes_watched) AS total_minutes
+FROM views
+JOIN shows ON views.show_id = shows.show_id
+GROUP BY shows.genre
+ORDER BY total_minutes DESC;
+
+-- Q11: The single most-watched show by the number of plays
+SELECT shows.title, COUNT(views.view_id) AS total_plays
+FROM views
+JOIN shows ON views.show_id = shows.show_id
+GROUP BY shows.show_id, shows.title
+ORDER BY total_plays DESC
+LIMIT 1;
+
+--Q12: Number of views per plan
+SELECT users.plan, COUNT(views.view_id) AS total_views
+FROM users
+LEFT JOIN views ON users.user_id = views.user_id
+GROUP BY users.plan
+ORDER BY total_views DESC;
+
+-- Q13: The top 3 most-engaged users by total minutes watched, with their names
+SELECT users.full_name, SUM(views.minutes_watched) AS total_minutes
+FROM views
+JOIN users ON views.user_id = users.user_id
+GROUP BY users.user_id, users.full_name
+ORDER BY total_minutes DESC
+LIMIT 3;
+
+-- Q14: Users who have never watched anything
+SELECT users.full_name
+FROM users
+LEFT JOIN views ON users.user_id = views.user_id
+WHERE views.view_id IS NULL;
